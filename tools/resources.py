@@ -78,20 +78,29 @@ def cmd_verify(_args) -> int:
 
 
 def install_from(base: Path) -> None:
-    # validate every source before touching the work tree
+    # Only entries that are absent from the checkout need a source. Locked
+    # files that already verify (for example the manifest and map catalog that
+    # ship with the repository) are left untouched, so a resource package that
+    # contains only the two recordings is sufficient.
+    pending: list[str] = []
     for name, rec in LOCK.items():
+        dest = ROOT / name
+        state = check(dest, rec)
+        if state == "OK":
+            continue
+        if state != "MISSING":
+            raise SystemExit(f"REFUSE_TO_OVERWRITE_MISMATCHED {name}")
         src = base / name
         if check(src, rec) != "OK":
             raise SystemExit(f"SOURCE_MISSING_OR_HASH_MISMATCH {name}")
+        pending.append(name)
+    for name in pending:
         dest = ROOT / name
-        if dest.exists() and check(dest, rec) != "OK":
-            raise SystemExit(f"REFUSE_TO_OVERWRITE_MISMATCHED {name}")
-    for name, rec in LOCK.items():
-        dest = ROOT / name
-        if not dest.exists():
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(base / name, dest)
-            print(f"installed {name}")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(base / name, dest)
+        print(f"installed {name}")
+    if not pending:
+        print("nothing to install: all locked resources already verified")
 
 
 def cmd_install(args) -> int:
@@ -116,14 +125,19 @@ def cmd_fetch(args) -> int:
             zf.extractall(tmp / "unpacked")
         base = tmp / "unpacked"
         if not (base / "qqmerge/resources/native_double.sav.z").is_file():
-            # tolerate a flat archive that stores only the two resource files
-            base = tmp / "unpacked" / "qqmerge" / "resources"
-            if not (base / "native_double.sav.z").is_file():
-                raise SystemExit("resource package layout not recognised")
-            # rebuild the expected relative layout
+            # tolerate a package that stores only the two recordings, either
+            # flat or under qqmerge/resources/
+            flat = tmp / "unpacked" / "qqmerge" / "resources"
             staged = tmp / "staged"
+            use = None
+            if (flat / "native_double.sav.z").is_file():
+                use = flat
+            elif (base / "native_double.sav.z").is_file():
+                use = base
+            if use is None:
+                raise SystemExit("resource package layout not recognised")
             for name in LOCK:
-                src = base / Path(name).name
+                src = use / Path(name).name
                 if src.is_file():
                     dest = staged / name
                     dest.parent.mkdir(parents=True, exist_ok=True)
