@@ -1,0 +1,87 @@
+# 停更交接验收记录
+
+验收对象：公开仓库 `Bowingggg/qqspeed-replay-merger` 的 v0.8.17 开源交接版本。
+验收原则：**能在不接触原作者机器、不依赖原作者聊天记录的前提下，从公开仓库重新获取、构建、运行、测试。**
+
+## 1. 基线与产物
+
+| 项目 | 值 |
+| --- | --- |
+| 软件版本 | v0.8.17（`VERSION`、GUI 标题、启动日志、Windows 文件/产品版本一致） |
+| 交接源码基线 | R109（v0.8.17 正式主线） |
+| 公开仓库提交 | `466e122`（源码 + 文档 + 资源机制） |
+| 官方发布 EXE | `QQSpeed_Merger_v0.8.17.exe`，10,837,504 字节，SHA-256 `4922721A292AD8384DFB8FBC02BA9041D78B0F2477234B9A7B9328514948FF96` |
+| 干净重建 EXE | 10,842,624 字节，SHA-256 `EC80B156C56C8402BC9C6EE941B99F317C0B081A51F0CA23C89BA84FFA5AC2B7` |
+| 资源包 | `QQSpeed_Replay_Merger_resources_v0.8.17.zip`，1,737,518 字节 |
+
+两个 EXE 的版本号与功能一致。哈希不同是因为 Nuitka 单文件构建含时间戳等非确定内容，且公开源码包含 4 处非行为性修正（见 §2）。构建产物不要求字节级复现。
+
+## 2. 源码完整性
+
+- 与 R109 主线逐文件对比：50 个运行时文件哈希一致（含 `launch.py`、`qqmerge/*`、`savmerge/*`、codec 三件套）。
+- 公开源码在 R109 基础上做了 4 处修正，均不改变正常路径行为：
+  1. `qqmerge/map_names.py`：内置地图表缺失时降级为空表（此前 clone 后合并会在输出阶段抛 `FileNotFoundError`）。
+  2. `savmerge/sav.py`：`item_classes()` 默认路径改为包内 `savmerge/data/`（此前指向父目录的 `tools/savmerge/data`），并允许缺表时全部返回 UNKNOWN。
+  3. `qqmerge/family_merge.py`：移除未使用的导入。
+  4. `qqmerge/secondary_repair.py`：标注为历史模块（运行时无引用，保留作知识）。
+- 运行时依赖闭包完整：`codec` 三件套与 `R109_RUNTIME_PINS.json` 三哈希一致；`tests/test_portable.py` 校验。
+- 全库扫描无 `D:\` / `C:\Users` / 邮箱 / token / 私钥；无真实玩家昵称、录像文件名、样本哈希。
+
+## 3. 独立环境复现（从公开仓库）
+
+步骤（在不含任何原作者目录的临时目录执行）：
+
+```powershell
+git clone https://github.com/Bowingggg/qqspeed-replay-merger.git
+cd qqspeed-replay-merger
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.venv\Scripts\python.exe tools/resources.py fetch
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+结果：
+
+| 步骤 | 结果 |
+| --- | --- |
+| clone | 成功，HEAD `466e122` |
+| 依赖安装 | 成功（Nuitka 4.3.1 / ordered-set / zstandard） |
+| 资源获取（Release 资源包） | `RESOURCES_VERIFIED 5` |
+| 便携单元测试 | 5/5 OK |
+| 构建 | 成功，10,842,624 字节，`0.8.17.0`，< 99 MB |
+| `--diagnose` | 退出码 0，`ASSETS_VERIFIED` |
+
+## 4. 功能验收（干净重建 EXE，使用本机真实录像，不上传）
+
+| 项目 | 结果 |
+| --- | --- |
+| v55 单人 × 同图 v55 单人，同时起步 / 同时过线 / 皮筋拉回 | **3/3 STATIC_PASS**（输出双人、容器 roundtrip 一致） |
+| v61 单人 × 同图 v55 单人，三种模式 | **3/3 STATIC_PASS** |
+| 原文件只读 | 合并前后源文件 SHA-256 未变 |
+| 未知版本 / 损坏文件 | 由 `format_guard` 与既有负例测试拦截（源码测试覆盖） |
+
+v61 的两种来源都只有静态证据，**没有**游戏内播放确认，状态为 `GAMEPLAY_PENDING`。
+
+## 5. 资源边界
+
+- git 仓库内**不含**两份固定录像（`native_double.sav.z` / `rose_reference.sav.z`）。
+- 资源包与官方公开 EXE 中内嵌的字节相同，作为 Release 附件单独提供；也可用 `tools/resources.py install <本地目录>` 使用自己的授权资源。
+- 哈希锁定在 `resource-lock.json`；缺失或不匹配时 `build.ps1` 直接失败，不会生成假通过的程序。
+- 代码许可 MIT；游戏内容、第三方编解码器、录像数据的边界见 `NOTICE.md`。
+
+## 6. 尚未完成 / 已知缺口
+
+1. **v61 游戏内播放未验证**——只有静态合并与结构审计。
+2. **旧版多人录像的副视角修复**仍缺真实文件实机反馈（合成样本 + 逐字节审计通过）。
+3. **普通小喷 / 氮气结算口径未闭合**——只发布原生区间数并标注。
+4. **编解码器历史来源**：`plain_6c7_r15.py` 的旧来源清单与 R109 运行时版本不一致，已单独登记运行时哈希；权利归属仍建议后续维护者复核。
+5. 仓库内没有真实测试录像；回归矩阵需要使用者用自己有权使用的样本运行（`fixtures.example.json` 提供格式）。
+
+## 7. 复现一句话
+
+```powershell
+powershell -ExecutionPolicy Bypass -File bootstrap.ps1 -Build
+```
+
+该命令在干净 clone 上完成：建环境 → 取资源 → 跑测试 → 构建 EXE → 输出 SHA-256。
