@@ -27,7 +27,7 @@ jobs:
         shell: pwsh
         run: |
           $hits = Get-ChildItem -Recurse -File -Include *.py,*.md,*.json,*.ps1 |
-            Select-String -Pattern '[A-Za-z]:\\\\Users\\\\' -List
+            Select-String -Pattern '[A-Za-z]:\\Users\\' -List
           if ($hits) { $hits | ForEach-Object { Write-Host $_.Path }; throw 'absolute user path found' }
           Write-Host 'privacy scan clean'
       - name: Version consistency
