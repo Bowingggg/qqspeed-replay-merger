@@ -133,9 +133,8 @@
 
 ---
 
-## 发布说明
+## 项目状态
 
-- 作者独立维护，按自己的节奏更新，不承诺固定更新周期。
-- 不接受 Pull Request 或外部分支合并。
-- 只发布编译好的程序，不公开源代码。
-- 历史版本附件保留在 [Releases](https://github.com/Bowingggg/qqspeed-replay-merger/releases)，可自行回退。
+- 原作者已停止主动维护；现有版本继续免费提供。
+- 源码按 MIT 许可公开，欢迎 Fork、修改、自行发布或接续维护（见 [CONTRIBUTING.md](CONTRIBUTING.md)）。
+- 接续维护与格式适配从 [AGENTS.md](AGENTS.md) 开始；历史版本附件保留在 [Releases](https://github.com/Bowingggg/qqspeed-replay-merger/releases)，可自行回退。
