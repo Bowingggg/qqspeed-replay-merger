@@ -1,0 +1,18 @@
+{
+  "build_contract": "TASK002 original profile slot lengths preserved; two player tail compat",
+  "source_mapping": {
+    "base": "TASK002_CLEAN2 raw profiles/state/frames + tail only compatibility scaffold",
+    "reference": "玫瑰之恋-车，装备，宠物等替换用.sav"
+  },
+  "parsed_reference_car": 10020,
+  "native_double": {
+    "filename": "native_double.sav.z",
+    "size": 3026803,
+    "sha256": "53a9ecd7482a5d051760e889c91fc589240eca5cb27943df53689eb43a7dce28"
+  },
+  "rose_reference": {
+    "filename": "rose_reference.sav.z",
+    "size": 1751442,
+    "sha256": "194f9234d489d7c422171cc5b59ce61b317bc3abb04e92e87a2d84f2f6086df7"
+  }
+}

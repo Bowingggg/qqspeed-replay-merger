@@ -1,0 +1,6 @@
+# Preserve exact runtime codec bytes across Windows/Linux checkout.
+savmerge/codec/*.py -text
+/qqtea.py -text
+/plain_6c7_r15.py -text
+/r15_child_grammars.py -text
+*.ico binary

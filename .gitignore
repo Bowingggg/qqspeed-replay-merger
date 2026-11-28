@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build outputs
+dist/
+build/
+*.build/
+*.dist/
+*.onefile-build/
+*.exe
+*.zip
+*.log
+
+# Runtime resources that must be installed locally (see NOTICE.md)
+# The two recordings are never committed. The manifest/mapName/itemClass
+# tables ARE versioned for reproducible review.
+qqmerge/resources/native_double.sav.z
+qqmerge/resources/rose_reference.sav.z
+*.sav
+*.pending
+*.tmp
+
+# Local user data (never commit real recordings or generated reports)
+fixtures/
+local/
+reports/
+gameplay/
+candidates/

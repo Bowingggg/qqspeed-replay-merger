@@ -1,0 +1,151 @@
+"""Authorized resource bootstrap for QQSpeed Replay Merger.
+
+The two fixed recordings (native_double.sav.z / rose_reference.sav.z) are not
+part of the source tree. This tool keeps the build honest:
+
+  python tools/resources.py status
+  python tools/resources.py verify
+  python tools/resources.py install <resource-directory>
+  python tools/resources.py fetch [--url URL] [--keep-zip PATH]
+
+`install` copies a directory shaped like:
+  <dir>/qqmerge/resources/native_double.sav.z
+  <dir>/qqmerge/resources/rose_reference.sav.z
+`fetch` downloads the resource package published next to the official EXE and
+installs it after hash verification.
+
+Nothing is ever overwritten with a hash mismatch, and verification covers all
+entries in resource-lock.json.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import sys
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCK = json.loads((ROOT / "resource-lock.json").read_text(encoding="utf-8"))
+DEFAULT_PACK_URL = (
+    "https://github.com/Bowingggg/qqspeed-replay-merger/releases/download/"
+    "v0.8.17/QQSpeed_Replay_Merger_resources_v0.8.17.zip"
+)
+
+
+def digest(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check(path: Path, record: dict) -> str:
+    if not path.is_file():
+        return "MISSING"
+    if path.stat().st_size != record["bytes"]:
+        return "SIZE_MISMATCH"
+    return "OK" if digest(path) == record["sha256"] else "HASH_MISMATCH"
+
+
+def report() -> dict[str, str]:
+    return {name: check(ROOT / name, rec) for name, rec in LOCK.items()}
+
+
+def cmd_status(_args) -> int:
+    for name, state in report().items():
+        print(f"{state:14s} {name}")
+    return 0
+
+
+def cmd_verify(_args) -> int:
+    states = report()
+    bad = {k: v for k, v in states.items() if v != "OK"}
+    for name, state in states.items():
+        print(f"{state:14s} {name}")
+    if bad:
+        print("\nMissing or mismatched resources. Run one of:")
+        print("  python tools/resources.py fetch")
+        print("  python tools/resources.py install <authorized-resource-dir>")
+        return 1
+    print(f"\nRESOURCES_VERIFIED {len(states)}")
+    return 0
+
+
+def install_from(base: Path) -> None:
+    # validate every source before touching the work tree
+    for name, rec in LOCK.items():
+        src = base / name
+        if check(src, rec) != "OK":
+            raise SystemExit(f"SOURCE_MISSING_OR_HASH_MISMATCH {name}")
+        dest = ROOT / name
+        if dest.exists() and check(dest, rec) != "OK":
+            raise SystemExit(f"REFUSE_TO_OVERWRITE_MISMATCHED {name}")
+    for name, rec in LOCK.items():
+        dest = ROOT / name
+        if not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(base / name, dest)
+            print(f"installed {name}")
+
+
+def cmd_install(args) -> int:
+    base = Path(args.source).resolve()
+    if not base.is_dir():
+        raise SystemExit(f"not a directory: {base}")
+    install_from(base)
+    return cmd_verify(args)
+
+
+def cmd_fetch(args) -> int:
+    url = args.url or DEFAULT_PACK_URL
+    print(f"downloading {url}")
+    with tempfile.TemporaryDirectory(prefix="qqspeed_resources_") as tmp:
+        tmp = Path(tmp)
+        archive = tmp / "resources.zip"
+        with urllib.request.urlopen(url, timeout=120) as resp, archive.open("wb") as out:
+            shutil.copyfileobj(resp, out)
+        if args.keep_zip:
+            shutil.copy2(archive, args.keep_zip)
+        with zipfile.ZipFile(archive) as zf:
+            zf.extractall(tmp / "unpacked")
+        base = tmp / "unpacked"
+        if not (base / "qqmerge/resources/native_double.sav.z").is_file():
+            # tolerate a flat archive that stores only the two resource files
+            base = tmp / "unpacked" / "qqmerge" / "resources"
+            if not (base / "native_double.sav.z").is_file():
+                raise SystemExit("resource package layout not recognised")
+            # rebuild the expected relative layout
+            staged = tmp / "staged"
+            for name in LOCK:
+                src = base / Path(name).name
+                if src.is_file():
+                    dest = staged / name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src, dest)
+            base = staged
+        install_from(base)
+    return cmd_verify(args)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("status", help="show which locked resources are present")
+    sub.add_parser("verify", help="verify every locked resource (build gate)")
+    p = sub.add_parser("install", help="install resources from a local directory")
+    p.add_argument("source")
+    p = sub.add_parser("fetch", help="download and install the resource package")
+    p.add_argument("--url", default=None)
+    p.add_argument("--keep-zip", default=None)
+    args = parser.parse_args(argv)
+    return {"status": cmd_status, "verify": cmd_verify, "install": cmd_install, "fetch": cmd_fetch}[args.action](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

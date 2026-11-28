@@ -1,0 +1,16 @@
+{
+  "pairs": [
+    {
+      "a": "fixtures/new.sav",
+      "b": "fixtures/same-map-known.sav",
+      "actor1": null,
+      "actor2": null
+    }
+  ],
+  "repairs": [
+    "fixtures/multiplayer.sav"
+  ],
+  "descriptions": [
+    "fixtures/old.sav"
+  ]
+}
