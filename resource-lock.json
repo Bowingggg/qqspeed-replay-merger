@@ -1,7 +1,8 @@
 {
   "qqmerge/resources/asset_manifest.json": {
-    "sha256": "a2533644e77f6cd843aa50bd22d99e1d35452ee800d50d22d2abfcb3ac06cd75",
-    "bytes": 671
+    "sha256": "b7644bc36183e07a997fe1082f282cd3fe0b8739bc766b16f9c3d7fbd41e0f5c",
+    "bytes": 654,
+    "eol": "lf"
   },
   "qqmerge/resources/native_double.sav.z": {
     "sha256": "dacbbb75ada30968c537ee30d3af4a66c6efa53e0ec04a8425a9933419e157ad",
@@ -12,11 +13,13 @@
     "bytes": 647459
   },
   "qqmerge/resources/official_game_maps.json": {
-    "sha256": "9cf58698ae38e8e7f8b1ff7c2342daf7e79d77d9709d31fb7472f8eb0c27e84d",
-    "bytes": 13462
+    "sha256": "ee0cd2be1dcb0ce932154c81d8cb009e05c9a13f32ec78118a9a6b36dd969f98",
+    "bytes": 13014,
+    "eol": "lf"
   },
   "savmerge/data/item_classes.json": {
-    "sha256": "4f9a3ddc51f68a2a38cb3115957222c605aa143315d908ea2d9e73fe70825101",
-    "bytes": 50449
+    "sha256": "fc2db9f3c15d1c45abfc2953f38b26f7b384d59cc1bd0f02210204e415bda334",
+    "bytes": 48791,
+    "eol": "lf"
   }
 }

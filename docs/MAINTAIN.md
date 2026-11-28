@@ -7,7 +7,7 @@
 ```powershell
 git clone https://github.com/Bowingggg/qqspeed-replay-merger.git
 cd qqspeed-replay-merger
-powershell -ExecutionPolicy Bypass -File bootstrap.ps1
+powershell -ExecutionPolicy Bypass -File bootstrap.ps1   # 加 -SkipResources 可只建环境+跑测试；-ResourceDir 用自有授权资源
 ```
 
 无资源时也可以完成：便携测试、`launch.py --diagnose` 之外的静态检查、`tools/maintain.py inspect`、`familyctl.py scan`、简介工具。
@@ -53,7 +53,7 @@ python tools/maintain.py regress local/fixtures.json --exe dist/QQSpeed_Merger_v
 }
 ```
 
-要求覆盖：三种模式 × 已支持版本（含跨版本）、多人选人、同成绩身份、地图名、独立简介、副视角修复与批量（成功/失败/取消/重名/坏文件）、GUI 与 EXE 一致、源文件 SHA 不变。缺样本的项标 `SKIP`。
+`regress` 自动覆盖：合并矩阵（三种模式 × 给定配对）、副视角修复、独立简介。多人选人、同成绩身份、地图名、批量修复的失败/取消/重名/坏文件隔离、GUI 与 EXE 一致性需要专用测试或人工核对；没有对应测试的项标 `SKIP`，不要写成 PASS。源文件 SHA 不变是硬性要求。
 
 ## 5. 构建
 
@@ -71,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 2. 全量回归 + 构建 + `--diagnose`。
 3. 生成实验候选时写入用户指定目录；文件名带版本与标注，不覆盖原录像。
 4. Release 说明只写本版变化；不贴附件清单、不写维护政策套话、不写未验证的实机结论。
-5. 新 Tag `vX.Y.Z`；不覆盖历史 Release；资源包与 EXE 分开上传。
+5. 新 Tag `vX.Y.Z` 指向源码提交；交接/收尾文档提交另打 `vX.Y.Z-final`。不覆盖历史 Tag/Release；资源包与 EXE 分开上传。
 6. 发布后核对：页面可访问、附件可下载、SHA-256 与本地一致、`releases/latest` 指向新版本。
 
 ## 7. 状态记录

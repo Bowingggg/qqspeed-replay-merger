@@ -1,6 +1,16 @@
-# Preserve exact runtime codec bytes across Windows/Linux checkout.
+# Canonical checkout: LF for text so byte hashes match on every platform and
+# with any core.autocrlf setting. GitHub ZIP archives follow these rules too.
+* text=auto eol=lf
+
+# Frozen codec bytes: never translate line endings (tests pin exact SHA-256).
 savmerge/codec/*.py -text
 /qqtea.py -text
 /plain_6c7_r15.py -text
 /r15_child_grammars.py -text
+
+# Binary payloads
 *.ico binary
+*.sav -text
+*.sav.z -text
+*.exe -text
+*.zip -text

@@ -37,20 +37,32 @@ DEFAULT_PACK_URL = (
 )
 
 
-def digest(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def canonical_bytes(path: Path, record: dict) -> bytes:
+    """Return the bytes a locked entry is hashed as.
+
+    Text resources are locked in canonical LF form so that a Windows checkout
+    (core.autocrlf=true), a Linux checkout and a GitHub ZIP download all verify
+    identically. Binary resources are hashed byte-exactly.
+    """
+    data = path.read_bytes()
+    if record.get("eol") == "lf":
+        data = data.replace(b"\r\n", b"\n")
+    return data
+
+
+def digest(path: Path, record: dict | None = None) -> str:
+    if record is not None:
+        return hashlib.sha256(canonical_bytes(path, record)).hexdigest()
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def check(path: Path, record: dict) -> str:
     if not path.is_file():
         return "MISSING"
-    if path.stat().st_size != record["bytes"]:
+    data = canonical_bytes(path, record)
+    if len(data) != record["bytes"]:
         return "SIZE_MISMATCH"
-    return "OK" if digest(path) == record["sha256"] else "HASH_MISMATCH"
+    return "OK" if hashlib.sha256(data).hexdigest() == record["sha256"] else "HASH_MISMATCH"
 
 
 def report() -> dict[str, str]:
@@ -97,7 +109,12 @@ def install_from(base: Path) -> None:
     for name in pending:
         dest = ROOT / name
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(base / name, dest)
+        rec = LOCK[name]
+        if rec.get("eol") == "lf":
+            # store canonical text bytes regardless of the source checkout
+            dest.write_bytes(canonical_bytes(base / name, rec))
+        else:
+            shutil.copy2(base / name, dest)
         print(f"installed {name}")
     if not pending:
         print("nothing to install: all locked resources already verified")

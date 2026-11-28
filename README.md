@@ -9,6 +9,7 @@
 | | |
 | --- | --- |
 | 最新版本 | **v0.8.17**（2026-11-29） |
+| 对应源码 | `main` / tag **`v0.8.17-final`**（v0.8.17 标签指交接前快照，最终可构建源码以 `v0.8.17-final` 为准） |
 | 下载 | [Releases](https://github.com/Bowingggg/qqspeed-replay-merger/releases) |
 | 源码协议 | MIT（代码）＋ [NOTICE.md](NOTICE.md)（第三方与资源边界） |
 | 接续维护入口 | [AGENTS.md](AGENTS.md) |
@@ -73,6 +74,8 @@ powershell -ExecutionPolicy Bypass -File bootstrap.ps1 -Build
 
 `bootstrap.ps1` 会：创建 `.venv` → 安装 Nuitka 等构建依赖 → 获取两份锁定资源 → 跑便携测试 → 构建单文件 EXE 并打印 SHA-256。
 
+只验证环境/结构、不构建时可用 `powershell -ExecutionPolicy Bypass -File bootstrap.ps1 -SkipResources`（跳过资源下载）；已有自己的授权资源时可用 `-ResourceDir <目录>`。之后所有命令建议显式使用 `.venv\Scripts\python.exe`，避免命中系统里的其它 Python。
+
 ### 资源不是源码的一部分
 
 合并功能需要两份固定录像资源（固定双人底板、固定外观参考件）。它们**不在 git 仓库里**（原因与边界见 [NOTICE.md](NOTICE.md)），有两种等价做法：
@@ -83,7 +86,9 @@ python tools/resources.py install <授权资源目录>      # 或使用你自己
 python tools/resources.py verify                    # 校验哈希（build.ps1 也会强制校验）
 ```
 
-资源哈希锁定在 `resource-lock.json`；哈希不符会直接拒绝构建，**不会生成假通过的程序**。缺少资源时，`launch.py --diagnose`、测试、结构检查仍然可用，只有真正需要底板的功能（合并）不可用。
+资源哈希锁定在 `resource-lock.json`：文本资源按 **LF 规范字节**校验（Windows 换行、`core.autocrlf` 与 GitHub ZIP 下载结果一致），二进制资源逐字节校验。哈希不符会直接拒绝构建，**不会生成假通过的程序**。
+
+缺少资源时：便携测试、结构检查（`tools/maintain.py inspect` / `familyctl.py`）仍可用；`launch.py --diagnose` 会**明确报出缺失的资源并以非零状态退出**；真正需要底板的合并功能不可用。
 
 ### 常用命令
 

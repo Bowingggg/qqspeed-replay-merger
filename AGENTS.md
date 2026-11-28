@@ -46,8 +46,8 @@
 ### 3.1 环境
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File bootstrap.ps1        # 无资源也能跑测试与检查
-python tools/resources.py verify                              # 合并功能需要的两份资源
+powershell -ExecutionPolicy Bypass -File bootstrap.ps1        # 建环境+取资源+测试（可加 -SkipResources / -ResourceDir）
+.venv\Scripts\python.exe tools/resources.py verify             # 合并功能需要的两份资源
 ```
 
 ### 3.2 识别真实结构（禁止先猜版本）
@@ -94,9 +94,9 @@ python familyctl.py scan <文件夹> --report local/scan.json     # 多份样本
 ### 3.6 回归（必须全跑）
 
 ```powershell
-python -m unittest discover -s tests -v
-python tools/maintain.py regress local/fixtures.json            # 源码路径
-python tools/maintain.py regress local/fixtures.json --exe dist/QQSpeed_Merger_vX.Y.Z.exe
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+.venv\Scripts\python.exe tools/maintain.py regress local/fixtures.json            # 源码路径
+.venv\Scripts\python.exe tools/maintain.py regress local/fixtures.json --exe dist/QQSpeed_Merger_vX.Y.Z.exe
 ```
 
 矩阵：三种模式 × 各已支持版本（含跨版本）× 同地图；多人选人；同成绩身份；地图名；独立简介；副视角修复与批量修复（成功/失败/取消/重名/坏文件）；GUI 与 EXE 行为一致。缺样本的项写 `SKIP`，不许写成 PASS。
@@ -139,7 +139,9 @@ powershell -ExecutionPolicy Bypass -File build.ps1
   - `python tools/resources.py fetch`（本仓库 Release 资源包）
   - `python tools/resources.py install <你有权使用的目录>`
   - 哈希锁定在 `resource-lock.json`，`build.ps1` 强制校验；不得跳过。
-- 发布前：`python tools/resources.py verify`、全量回归、版本三处同步（`VERSION`、`gui.py` 标题、`launch.py` 日志）、`CHANGELOG.md` 与支持矩阵更新。
+- 发布前：`tools/resources.py verify`、全量回归、版本三处同步（`VERSION`、`gui.py` 标题、`launch.py` 日志）、`CHANGELOG.md` 与支持矩阵更新。
+- `tools/maintain.py regress` 覆盖的是合并矩阵、副视角批量修复与独立简介；GUI 交互、取消、坏文件隔离、重名保护等仍需专用测试或人工核对，不要把它当成"全量自动化"。
+- 发布打 `vX.Y.Z` 标签并指向源码提交；交接/收尾类文档提交另打 `vX.Y.Z-final`，让使用者能明确取到最终可构建源码。
 - 不覆盖旧 EXE / 旧 Release；Tag 用 `vX.Y.Z`；Release 说明只写本版变化，不贴附件清单，不写维护政策套话。
 - 涉及再分发新素材（游戏资源、他人录像）时，必须交由用户确认权利。
 
