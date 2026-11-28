@@ -9,7 +9,7 @@
 | --- | --- |
 | 软件版本 | v0.8.17（`VERSION`、GUI 标题、启动日志、Windows 文件/产品版本一致） |
 | 交接源码基线 | R109（v0.8.17 正式主线） |
-| 公开仓库 | `main` 分支（源码 + 文档 + 资源机制；验收基线 `466e122`，其后仅文档提交） |
+| 公开仓库 | `main` 分支；最终可构建源码见 tag **`v0.8.17-final`**（`v0.8.17` 标签指向交接前快照，保留不动） |
 | 官方发布 EXE | `QQSpeed_Merger_v0.8.17.exe`，10,837,504 字节，SHA-256 `4922721A292AD8384DFB8FBC02BA9041D78B0F2477234B9A7B9328514948FF96` |
 | 干净重建 EXE | 10,842,624 字节，SHA-256 `EC80B156C56C8402BC9C6EE941B99F317C0B081A51F0CA23C89BA84FFA5AC2B7` |
 | 资源包 | `QQSpeed_Replay_Merger_resources_v0.8.17.zip`，1,737,518 字节 |
@@ -51,6 +51,15 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 | 便携单元测试 | 5/5 OK |
 | 构建 | 成功，10,842,624 字节，`0.8.17.0`，< 99 MB |
 | `--diagnose` | 退出码 0，`ASSETS_VERIFIED` |
+| 便携测试数量 | 15 项（5 项运行时/编解码 + 10 项资源锁与文档契约） |
+
+## 3b. GitHub Actions 独立构建（公开日志）
+
+- 触发方式：`workflow_dispatch` → `checks` 工作流。
+- 运行记录：https://github.com/Bowingggg/qqspeed-replay-merger/actions/runs/46203015751 （jobs：`portable` success、`build` success）。
+- 产物 `QQSpeed_Merger_v0.8.17.exe`：**10,801,664 字节**，SHA-256 `C1F6C866F397D2A703ADD526EB4529F41E44BED668449ADFBEB8A268D7072A1E`。
+- 产物校验：`FileVersion/ProductVersion = 0.8.17.0`，`--diagnose` 退出码 0，构建过程执行了资源哈希校验（`tools/resources.py install`）与 99 MB 上限检查。
+- 该构建不依赖任何本机开发目录，资源来自 v0.8.17 Release 资源包。
 
 ## 4. 功能验收（干净重建 EXE，使用本机真实录像，不上传）
 
@@ -60,6 +69,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 | v61 单人 × 同图 v55 单人，三种模式 | **3/3 STATIC_PASS** |
 | 原文件只读 | 合并前后源文件 SHA-256 未变 |
 | 未知版本 / 损坏文件 | 由 `format_guard` 与既有负例测试拦截（源码测试覆盖） |
+| 文本资源换行 | `core.autocrlf=true/false` 克隆、GitHub ZIP 下载、手工强制 CRLF 三种情况均 `RESOURCES_VERIFIED 5` |
 
 v61 的两种来源都只有静态证据，**没有**游戏内播放确认，状态为 `GAMEPLAY_PENDING`。
 
@@ -77,6 +87,7 @@ v61 的两种来源都只有静态证据，**没有**游戏内播放确认，状
 3. **普通小喷 / 氮气结算口径未闭合**——只发布原生区间数并标注。
 4. **编解码器历史来源**：`plain_6c7_r15.py` 的旧来源清单与 R109 运行时版本不一致，已单独登记运行时哈希；权利归属仍建议后续维护者复核。
 5. 仓库内没有真实测试录像；回归矩阵需要使用者用自己有权使用的样本运行（`fixtures.example.json` 提供格式）。
+6. 资源锁对文本资源使用**规范 LF 字节**校验，二进制资源逐字节校验；`.gitattributes` 强制文本 `eol=lf`，因此 Windows 克隆、`autocrlf` 任意设置与 GitHub ZIP 下载结果一致。
 
 ## 7. 复现一句话
 
