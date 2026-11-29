@@ -1,16 +1,15 @@
 {
   "qqmerge/resources/asset_manifest.json": {
-    "sha256": "b7644bc36183e07a997fe1082f282cd3fe0b8739bc766b16f9c3d7fbd41e0f5c",
-    "bytes": 654,
-    "eol": "lf"
+    "sha256": "132f0671d1ecae8c84edf42e9b87a5d942748997e1d9f772b5c6b94b1ef0bdd4",
+    "bytes": 673
   },
   "qqmerge/resources/native_double.sav.z": {
     "sha256": "dacbbb75ada30968c537ee30d3af4a66c6efa53e0ec04a8425a9933419e157ad",
     "bytes": 1101201
   },
   "qqmerge/resources/rose_reference.sav.z": {
-    "sha256": "a841b4b4ac54accf6c56e182df120c2eb9b5c445ce470396fb238b1ac2d25fc3",
-    "bytes": 647459
+    "sha256": "dff6445ec5bee44b653b8f815bb03f0164e65f765318c051d9abc35207dad1c4",
+    "bytes": 647462
   },
   "qqmerge/resources/official_game_maps.json": {
     "sha256": "ee0cd2be1dcb0ce932154c81d8cb009e05c9a13f32ec78118a9a6b36dd969f98",

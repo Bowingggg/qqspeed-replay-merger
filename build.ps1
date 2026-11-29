@@ -7,7 +7,7 @@ $py = if (Test-Path '.venv\Scripts\python.exe') { (Resolve-Path '.venv\Scripts\p
 
 & $py tools/resources.py verify
 if ($LASTEXITCODE -ne 0) {
-  throw 'Missing or mismatched authorized resources. Run bootstrap.ps1, or see NOTICE.md (tools/resources.py fetch | install <dir>).'
+  throw 'Missing or mismatched authorized resources. Install your own copy: tools/resources.py install <dir> (see NOTICE.md).'
 }
 
 & $py launch.py --diagnose
