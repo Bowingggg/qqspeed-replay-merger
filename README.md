@@ -9,7 +9,7 @@
 | | |
 | --- | --- |
 | 最新版本 | **v0.8.17**（2026-11-29） |
-| 对应源码 | `main` / tag **`v0.8.17-final`**（v0.8.17 标签指交接前快照，最终可构建源码以 `v0.8.17-final` 为准） |
+| 对应源码 | `main` / tag **`v0.8.17-final`**（v0.8.17 标签指交接前快照；`v0.8.17-final` 之后的提交仅为文档与验收记录，不改变构建产物） |
 | 下载 | [Releases](https://github.com/Bowingggg/qqspeed-replay-merger/releases) |
 | 源码协议 | MIT（代码）＋ [NOTICE.md](NOTICE.md)（第三方与资源边界） |
 | 接续维护入口 | [AGENTS.md](AGENTS.md) |
