@@ -1,8 +1,8 @@
 {
   "build_contract": "TASK002 original profile slot lengths preserved; two player tail compat",
   "source_mapping": {
-    "base": "TASK002_CLEAN2 raw profiles/state/frames + tail only compatibility scaffold",
-    "reference": "玫瑰之恋-车，装备，宠物等替换用.sav"
+    "base": "sanitized double base (neutral nicknames, synthetic entities)",
+    "reference": "sanitized appearance reference (identity fields replaced)"
   },
   "parsed_reference_car": 10020,
   "native_double": {

@@ -1,7 +1,8 @@
 {
   "qqmerge/resources/asset_manifest.json": {
-    "sha256": "132f0671d1ecae8c84edf42e9b87a5d942748997e1d9f772b5c6b94b1ef0bdd4",
-    "bytes": 673
+    "sha256": "baf120d11e934dc8774f94b8d9768061a77a740539ec9db99d5c483a6f042714",
+    "bytes": 648,
+    "eol": "lf"
   },
   "qqmerge/resources/native_double.sav.z": {
     "sha256": "dacbbb75ada30968c537ee30d3af4a66c6efa53e0ec04a8425a9933419e157ad",
