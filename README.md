@@ -72,19 +72,22 @@ cd qqspeed-replay-merger
 powershell -ExecutionPolicy Bypass -File bootstrap.ps1 -Build
 ```
 
-`bootstrap.ps1` 会：创建 `.venv` → 安装 Nuitka 等构建依赖 → 获取两份锁定资源 → 跑便携测试 → 构建单文件 EXE 并打印 SHA-256。
+`bootstrap.ps1` 会：创建 `.venv` → 安装 Nuitka 等构建依赖 → 跑便携测试；只有传入 `-ResourceDir <目录>` 时才会安装两份锁定资源。
 
-只验证环境/结构、不构建时可用 `powershell -ExecutionPolicy Bypass -File bootstrap.ps1 -SkipResources`（跳过资源下载）；已有自己的授权资源时可用 `-ResourceDir <目录>`。之后所有命令建议显式使用 `.venv\Scripts\python.exe`，避免命中系统里的其它 Python。
+只验证环境与测试可用 `powershell -ExecutionPolicy Bypass -File bootstrap.ps1 -SkipResources`；构建时需要你自己有权使用的资源，用 `-ResourceDir <目录>` 安装，然后运行 `build.ps1`。之后所有命令建议显式使用 `.venv\Scripts\python.exe`，避免命中系统里的其它 Python。
 
 ### 资源不是源码的一部分
 
-合并功能需要两份固定录像资源（固定双人底板、固定外观参考件）。它们**不在 git 仓库里**（原因与边界见 [NOTICE.md](NOTICE.md)），有两种等价做法：
+合并功能需要两份固定录像资源（固定双人底板、固定外观参考件）。它们**既不在 git 仓库里，也不作为公开附件分发**（原因见 [NOTICE.md](NOTICE.md)）：这两份文件包含真实录像内容（其中有录像自带的昵称等身份字段），本项目没有取得可再分发的授权，因此仓库和 Release 都**不再提供资源包**。
+
+请使用你自己有权使用的匹配资源：
 
 ```powershell
-python tools/resources.py fetch                     # 从本仓库 Release 资源包获取
-python tools/resources.py install <授权资源目录>      # 或使用你自己有权使用的资源
-python tools/resources.py verify                    # 校验哈希（build.ps1 也会强制校验）
+python tools/resources.py install <授权资源目录>   # 从本地目录安装
+python tools/resources.py verify                   # 校验哈希（build.ps1 也会强制校验）
 ```
+
+没有资源时，便携测试、结构检查与简介工具仍可用；`--diagnose` 与合并/构建会明确报缺失。
 
 资源哈希锁定在 `resource-lock.json`：文本资源按 **LF 规范字节**校验（Windows 换行、`core.autocrlf` 与 GitHub ZIP 下载结果一致），二进制资源逐字节校验。哈希不符会直接拒绝构建，**不会生成假通过的程序**。
 

@@ -15,7 +15,7 @@ powershell -ExecutionPolicy Bypass -File bootstrap.ps1   # 加 -SkipResources �
 需要合并功能时再准备资源（见 NOTICE.md）：
 
 ```powershell
-python tools/resources.py fetch          # 或 install <你有权使用的目录>
+python tools/resources.py install <你有权使用的目录>   # 仓库不公开分发录像资源
 python tools/resources.py verify
 ```
 
@@ -71,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 2. 全量回归 + 构建 + `--diagnose`。
 3. 生成实验候选时写入用户指定目录；文件名带版本与标注，不覆盖原录像。
 4. Release 说明只写本版变化；不贴附件清单、不写维护政策套话、不写未验证的实机结论。
-5. 新 Tag `vX.Y.Z` 指向源码提交；交接/收尾文档提交另打 `vX.Y.Z-final`。不覆盖历史 Tag/Release；资源包与 EXE 分开上传。
+5. 新 Tag `vX.Y.Z` 指向源码提交；交接/收尾文档提交另打 `vX.Y.Z-final`。不覆盖历史 Tag/Release；**不发布录像资源包**，只上传 EXE 与版本说明。
 6. 发布后核对：页面可访问、附件可下载、SHA-256 与本地一致、`releases/latest` 指向新版本。
 
 ## 7. 状态记录

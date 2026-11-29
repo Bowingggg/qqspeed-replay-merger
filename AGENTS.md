@@ -136,8 +136,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 ## 5. 资源与发布纪律
 
 - 合并需要 `native_double.sav.z` / `rose_reference.sav.z`；它们不在 git 里。
-  - `python tools/resources.py fetch`（本仓库 Release 资源包）
-  - `python tools/resources.py install <你有权使用的目录>`
+  - `python tools/resources.py install <你有权使用的目录>`（仓库不公开分发这两份录像）
+  - `python tools/resources.py fetch --url <你自己的私有源>`（可选，校验仍强制）
   - 哈希锁定在 `resource-lock.json`，`build.ps1` 强制校验；不得跳过。
 - 发布前：`tools/resources.py verify`、全量回归、版本三处同步（`VERSION`、`gui.py` 标题、`launch.py` 日志）、`CHANGELOG.md` 与支持矩阵更新。
 - `tools/maintain.py regress` 覆盖的是合并矩阵、副视角批量修复与独立简介；GUI 交互、取消、坏文件隔离、重名保护等仍需专用测试或人工核对，不要把它当成"全量自动化"。

@@ -45,11 +45,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch locked resources from the release package
+      - name: Install locked resources from a private package (repo variable)
         shell: pwsh
         env:
-          PACK: https://github.com/Bowingggg/qqspeed-replay-merger/releases/download/v0.8.17/QQSpeed_Replay_Merger_resources_v0.8.17.zip
+          PACK: ${{ vars.RESOURCE_PACK_URL }}
         run: |
+          if (-not $env:PACK) {
+            throw 'RESOURCE_PACK_URL repository variable is not set. The repository does not publish the two recordings; configure your own private package to build in Actions.'
+          }
           curl.exe -L "$env:PACK" -o resources.zip
           Expand-Archive resources.zip -DestinationPath resources
           python tools/resources.py install (Resolve-Path resources)

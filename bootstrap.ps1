@@ -26,15 +26,13 @@ Write-Host '== installing build requirements =='
 & $py -m pip install --disable-pip-version-check -q -r requirements-build.txt
 if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }
 
-if (!$SkipResources) {
-  if ($ResourceDir) {
-    Write-Host "== installing resources from $ResourceDir =="
-    & $py tools/resources.py install $ResourceDir
-  } else {
-    Write-Host '== fetching resource package (see NOTICE.md) =='
-    & $py tools/resources.py fetch
-  }
+if ($ResourceDir) {
+  Write-Host "== installing resources from $ResourceDir =="
+  & $py tools/resources.py install $ResourceDir
   if ($LASTEXITCODE -ne 0) { throw 'resource preparation failed (see NOTICE.md)' }
+} elseif (!$SkipResources) {
+  Write-Warning 'Resources are not published by this repository (recordings contain identity fields).'
+  Write-Warning 'Tests and read-only checks will run; pass -ResourceDir <dir> and run build.ps1 to build.'
 }
 
 Write-Host '== portable tests =='

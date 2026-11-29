@@ -12,7 +12,7 @@
 | 公开仓库 | `main` 分支；最终可构建源码见 tag **`v0.8.17-final`**（`v0.8.17` 标签指向交接前快照，保留不动）。该标签之后的提交只修改文档与验收记录，`VERSION`、运行时代码、EXE 与资源哈希均未变化 |
 | 官方发布 EXE | `QQSpeed_Merger_v0.8.17.exe`，10,837,504 字节，SHA-256 `4922721A292AD8384DFB8FBC02BA9041D78B0F2477234B9A7B9328514948FF96` |
 | 干净重建 EXE | 10,842,624 字节，SHA-256 `EC80B156C56C8402BC9C6EE941B99F317C0B081A51F0CA23C89BA84FFA5AC2B7` |
-| 资源包 | `QQSpeed_Replay_Merger_resources_v0.8.17.zip`，1,737,518 字节 |
+| 资源 | **不公开分发**；构建需使用者自备授权资源（`tools/resources.py install`）。一次性资源包曾短暂上传，因隐私/权利边界已下架 |
 
 两个 EXE 的版本号与功能一致。哈希不同是因为 Nuitka 单文件构建含时间戳等非确定内容，且公开源码包含 4 处非行为性修正（见 §2）。构建产物不要求字节级复现。
 
@@ -36,7 +36,7 @@ git clone https://github.com/Bowingggg/qqspeed-replay-merger.git
 cd qqspeed-replay-merger
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements-build.txt
-.venv\Scripts\python.exe tools/resources.py fetch
+.venv\Scripts\python.exe tools/resources.py install <你的授权资源目录>
 .venv\Scripts\python.exe -m unittest discover -s tests -v
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
@@ -47,7 +47,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 | --- | --- |
 | clone | 成功，HEAD `466e122` |
 | 依赖安装 | 成功（Nuitka 4.3.1 / ordered-set / zstandard） |
-| 资源获取（Release 资源包） | `RESOURCES_VERIFIED 5` |
+| 资源准备（本地授权目录） | `RESOURCES_VERIFIED 5` |
 | 便携单元测试 | 5/5 OK |
 | 构建 | 成功，10,842,624 字节，`0.8.17.0`，< 99 MB |
 | `--diagnose` | 退出码 0，`ASSETS_VERIFIED` |
@@ -59,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 - 运行记录：https://github.com/Bowingggg/qqspeed-replay-merger/actions/runs/46203015751 （jobs：`portable` success、`build` success）。
 - 产物 `QQSpeed_Merger_v0.8.17.exe`：**10,801,664 字节**，SHA-256 `C1F6C866F397D2A703ADD526EB4529F41E44BED668449ADFBEB8A268D7072A1E`。
 - 产物校验：`FileVersion/ProductVersion = 0.8.17.0`，`--diagnose` 退出码 0，构建过程执行了资源哈希校验（`tools/resources.py install`）与 99 MB 上限检查。
-- 该构建不依赖任何本机开发目录，资源来自 v0.8.17 Release 资源包。
+- 该构建不依赖任何本机开发目录；当时使用的临时资源包随后已因隐私/权利边界下架。当前工作流改为需要仓库变量 `RESOURCE_PACK_URL`（私有源），否则构建步骤会明确失败。
 
 ## 4. 功能验收（干净重建 EXE，使用本机真实录像，不上传）
 
@@ -79,7 +79,7 @@ v61 的实机证据目前只覆盖"已测单人结构 + 同图 v55 + **同时起
 ## 5. 资源边界
 
 - git 仓库内**不含**两份固定录像（`native_double.sav.z` / `rose_reference.sav.z`）。
-- 资源包与官方公开 EXE 中内嵌的字节相同，作为 Release 附件单独提供；也可用 `tools/resources.py install <本地目录>` 使用自己的授权资源。
+- 仓库与 Release **都不再提供**两份录像资源包；请使用 `tools/resources.py install <本地目录>` 安装自己有权使用的匹配资源。官方历史 EXE 中内嵌过同样资源，但"曾嵌入 EXE"不构成再分发授权。
 - 哈希锁定在 `resource-lock.json`；缺失或不匹配时 `build.ps1` 直接失败，不会生成假通过的程序。
 - 代码许可 MIT；游戏内容、第三方编解码器、录像数据的边界见 `NOTICE.md`。
 

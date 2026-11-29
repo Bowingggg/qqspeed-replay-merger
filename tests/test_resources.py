@@ -77,7 +77,15 @@ class LockContractTests(unittest.TestCase):
         source = (ROOT / "tools" / "resources.py").read_text(encoding="utf-8")
         for action in ('"status"', '"verify"', '"install"', '"fetch"'):
             self.assertIn(action, source)
-        self.assertIn("QQSpeed_Replay_Merger_resources_v0.8.17.zip", source)
+        # The repository must not ship a default download source for the two
+        # recordings: they contain recording-embedded identity fields.
+        self.assertNotIn("DEFAULT_PACK_URL", source)
+        self.assertNotIn("releases/download", source)
+
+    def test_fetch_requires_explicit_url(self):
+        source = (ROOT / "tools" / "resources.py").read_text(encoding="utf-8")
+        self.assertIn("if not args.url:", source)
+        self.assertIn("does not publish the two fixed recordings", source)
 
 
 class DocsBehaviourContractTests(unittest.TestCase):

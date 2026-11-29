@@ -6,13 +6,14 @@ part of the source tree. This tool keeps the build honest:
   python tools/resources.py status
   python tools/resources.py verify
   python tools/resources.py install <resource-directory>
-  python tools/resources.py fetch [--url URL] [--keep-zip PATH]
+  python tools/resources.py fetch --url URL [--keep-zip PATH]
 
 `install` copies a directory shaped like:
   <dir>/qqmerge/resources/native_double.sav.z
   <dir>/qqmerge/resources/rose_reference.sav.z
-`fetch` downloads the resource package published next to the official EXE and
-installs it after hash verification.
+`fetch` downloads a resource package from an explicit URL you provide. The
+repository does not publish these recordings (they contain recording-embedded
+identity fields), so there is no default source.
 
 Nothing is ever overwritten with a hash mismatch, and verification covers all
 entries in resource-lock.json.
@@ -31,10 +32,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = json.loads((ROOT / "resource-lock.json").read_text(encoding="utf-8"))
-DEFAULT_PACK_URL = (
-    "https://github.com/Bowingggg/qqspeed-replay-merger/releases/download/"
-    "v0.8.17/QQSpeed_Replay_Merger_resources_v0.8.17.zip"
-)
 
 
 def canonical_bytes(path: Path, record: dict) -> bytes:
@@ -81,9 +78,10 @@ def cmd_verify(_args) -> int:
     for name, state in states.items():
         print(f"{state:14s} {name}")
     if bad:
-        print("\nMissing or mismatched resources. Run one of:")
-        print("  python tools/resources.py fetch")
+        print("\nMissing or mismatched resources. Install your own authorized copy:")
         print("  python tools/resources.py install <authorized-resource-dir>")
+        print("Both recordings contain recording-embedded identity fields, so this") 
+        print("repository deliberately does not publish them.")
         return 1
     print(f"\nRESOURCES_VERIFIED {len(states)}")
     return 0
@@ -129,7 +127,14 @@ def cmd_install(args) -> int:
 
 
 def cmd_fetch(args) -> int:
-    url = args.url or DEFAULT_PACK_URL
+    if not args.url:
+        raise SystemExit(
+            "This repository does not publish the two fixed recordings.\n"
+            "Provide your own authorized copy with:\n"
+            "  python tools/resources.py install <directory>\n"
+            "or point --url at a package you are allowed to use."
+        )
+    url = args.url
     print(f"downloading {url}")
     with tempfile.TemporaryDirectory(prefix="qqspeed_resources_") as tmp:
         tmp = Path(tmp)
@@ -171,7 +176,7 @@ def main(argv=None) -> int:
     sub.add_parser("verify", help="verify every locked resource (build gate)")
     p = sub.add_parser("install", help="install resources from a local directory")
     p.add_argument("source")
-    p = sub.add_parser("fetch", help="download and install the resource package")
+    p = sub.add_parser("fetch", help="download a resource package from an explicit URL")
     p.add_argument("--url", default=None)
     p.add_argument("--keep-zip", default=None)
     args = parser.parse_args(argv)
